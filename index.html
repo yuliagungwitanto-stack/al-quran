@@ -118,29 +118,30 @@ header p {
   border-color: var(--green);
 }
 .juz-quick {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
   gap: 6px;
   margin-top: 10px;
-  flex-wrap: wrap;
 }
 .juz-chip {
-  padding: 6px 11px;
-  border-radius: 20px;
+  padding: 6px 2px;
+  border-radius: 10px;
   border: 1px solid #d2e0d7;
   background: #f6faf7;
   color: var(--green);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: bold;
   cursor: pointer;
+  text-align: center;
+  white-space: nowrap;
 }
 .juz-chip:hover {
   background: #e6f2ea;
 }
 .juz-chip.active {
-  background: linear-gradient(135deg, #176b50, #104b38);
+  background: var(--green);
   color: white;
-  border-color: var(--dark);
+  border-color: var(--green);
 }
 
 .search {
@@ -159,9 +160,7 @@ header p {
 
 .surat-grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,minmax(175px,1fr)
-  );
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
   gap: 10px;
 }
 
@@ -270,8 +269,7 @@ button:hover {
   font-size: 30px;
   line-height: 2.2;
   color: #171717;
-  font-family: "Noto Naskh Arabic",
-               "Traditional Arabic", serif;
+  font-family: "Noto Naskh Arabic", "Traditional Arabic", serif;
 }
 
 .nomor-ayat {
@@ -326,61 +324,39 @@ footer .credit {
   font-weight: bold;
 }
 
-@media(max-width:600px) {
-  header h1 {
-    font-size: 12px;
-  }
-
-  .container {
-    padding: 12px;
-  }
-
-  .surat-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
-
-  .surat-card {
-    padding: 10px;
-  }
-
-  .surat-card h3 {
-    font-size: 12px;
-  }
-
-  .surat-arab {
-    font-size: 20px;
-  }
-
-  .ayat-item {
-    font-size: 26px;
-    line-height: 2.1;
-  }
-
-  .halaman-hafalan {
-    padding: 15px;
-  }
+/* TOMBOL 3D */
+.btn-3d {
+  border: none;
+  border-radius: 12px;
+  padding: 11px 20px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  color: #fff;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
 }
-
-@media(max-width:360px) {
-  .surat-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
+.btn-3d-riwayat {
+  background: linear-gradient(180deg, #2b9d74 0%, #176b50 100%);
+  box-shadow: 0 5px 0 #0e4433, 0 8px 16px rgba(16, 75, 56, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
-
-/* Standarisasi teks antarmuka menjadi 12px */
-body, p, h1, h2, h3, h4, button, input, label,
-.surat-card h3, .surat-card p, .info-ayat,
-.info-box, footer, .nomor-ayat {
-  font-size: 12px;
+.btn-3d-riwayat:hover {
+  background: linear-gradient(180deg, #31ae81 0%, #1b7c5d 100%);
 }
-
-/* Ukuran khusus tulisan Arab dipertahankan agar mudah dibaca */
-.surat-arab { font-size: 22px; }
-.header-hafalan h2 { font-size: 35px; }
-.ayat-item { font-size: 30px; }
-
+.btn-3d-riwayat:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #0e4433, 0 3px 6px rgba(16, 75, 56, 0.2);
+}
+.btn-3d-keluar {
+  background: linear-gradient(180deg, #d9534f 0%, #a83232 100%);
+  box-shadow: 0 5px 0 #6f1d1d, 0 8px 16px rgba(168, 50, 50, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.btn-3d-keluar:hover {
+  background: linear-gradient(180deg, #e26460 0%, #bc3a3a 100%);
+}
+.btn-3d-keluar:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #6f1d1d, 0 3px 6px rgba(168, 50, 50, 0.2);
+}
 
 /* PANEL SETORAN HAFALAN */
 .panel-setoran {
@@ -390,100 +366,35 @@ body, p, h1, h2, h3, h4, button, input, label,
   border-radius: 14px;
   background: #f8fbf8;
 }
-.panel-setoran h3 {
-  margin: 0 0 10px;
-  color: var(--green);
-  font-size: 12px;
-}
-.kontrol-mikrofon {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 12px 0;
-}
-.kontrol-mikrofon button {
-  flex: 1 1 130px;
-}
-.btn-stop {
-  background: #a83232;
-}
-.btn-reset {
-  background: #64756c;
-}
-.status-mikrofon {
-  padding: 10px;
-  border-radius: 9px;
-  background: #edf4ef;
-  color: #315b43;
-  line-height: 1.6;
-  margin-top: 10px;
-}
-.status-mikrofon.mendengar {
-  background: #fff6df;
-  color: #805b12;
-}
-.status-mikrofon.error {
-  background: #fff1f0;
-  color: #a83232;
-}
+.panel-setoran h3 { margin: 0 0 10px; color: var(--green); font-size: 12px; }
+.kontrol-mikrofon { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.kontrol-mikrofon button { flex: 1 1 130px; }
+.btn-stop { background: #a83232; }
+.btn-reset { background: #64756c; }
+.status-mikrofon { padding: 10px; border-radius: 9px; background: #edf4ef; color: #315b43; line-height: 1.6; margin-top: 10px; }
+.status-mikrofon.mendengar { background: #fff6df; color: #805b12; }
+.status-mikrofon.error { background: #fff1f0; color: #a83232; }
 .hasil-suara {
-  margin-top: 12px;
-  padding: 12px;
-  border-radius: 9px;
-  background: white;
-  border: 1px solid #e3ebe5;
-  min-height: 48px;
-  line-height: 1.8;
-  direction: rtl;
-  text-align: right;
-  font-size: 20px;
+  margin-top: 12px; padding: 12px; border-radius: 9px; background: white;
+  border: 1px solid #e3ebe5; min-height: 48px; line-height: 1.8;
+  direction: rtl; text-align: right; font-size: 20px;
   font-family: "Noto Naskh Arabic", "Traditional Arabic", serif;
 }
-.keterangan-warna {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 10px;
-  font-size: 12px;
-}
-.keterangan-warna span {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.titik-warna {
-  width: 9px;
-  height: 9px;
-  display: inline-block;
-  border-radius: 50%;
-}
+.keterangan-warna { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; font-size: 12px; }
+.keterangan-warna span { display: inline-flex; align-items: center; gap: 4px; }
+.titik-warna { width: 9px; height: 9px; display: inline-block; border-radius: 50%; }
 .titik-hitam { background: #171717; }
 .titik-hijau { background: #159447; }
 .titik-kuning { background: #d69b12; }
 .titik-merah { background: #d22f2f; }
-.kata-ayat {
-  display: inline;
-  color: #171717;
-  transition: color .15s ease;
-}
+.kata-ayat { display: inline; color: #171717; transition: color .15s ease; }
 .kata-ayat.benar { color: #159447; }
 .kata-ayat.mendekati { color: #d69b12; }
 .kata-ayat.salah { color: #d22f2f; }
 .nomor-ayat { direction: ltr; }
-.catatan-akurasi {
-  margin-top: 12px;
-  color: #65746b;
-  font-size: 12px;
-  line-height: 1.6;
-}
+.catatan-akurasi { margin-top: 12px; color: #65746b; font-size: 12px; line-height: 1.6; }
 
-.panel-skor {
-  margin-top: 14px;
-  padding: 14px;
-  border: 1px solid #dce9df;
-  border-radius: 10px;
-  background: #fff;
-}
+.panel-skor { margin-top: 14px; padding: 14px; border: 1px solid #dce9df; border-radius: 10px; background: #fff; }
 .panel-skor h4 { margin: 0 0 10px; color: var(--green); }
 .skor-utama { display: flex; align-items: baseline; gap: 6px; margin-bottom: 10px; }
 .skor-angka { font-size: 28px; font-weight: bold; color: var(--green); }
@@ -502,18 +413,10 @@ body, p, h1, h2, h3, h4, button, input, label,
 .kesalahan-item .dengar-kata { color:#65746b; font-size:12px; }
 .kesalahan-item button { flex:0 0 auto; padding:8px 10px; }
 .status-label { display:inline-block; margin-inline-start:5px; font-weight:bold; }
-.status-label.salah { color:#c62828; }
-.status-label.kurang { color:#a66a00; }
-.status-label.mendekati { color:#a66a00; }
-.status-label.tambahan { color:#c62828; }
+.status-label.salah, .status-label.tambahan { color:#c62828; }
+.status-label.kurang, .status-label.mendekati { color:#a66a00; }
 .ayat-item.fokus-ulang { background:#fff8df; outline:2px solid #d69b12; border-radius:8px; }
 .tidak-ada-kesalahan { padding:10px; color:#315b43; background:#eff7f1; border-radius:8px; }
-@media(max-width:600px) { .rincian-skor { grid-template-columns: repeat(2,1fr); } }
-@media(max-width:600px) {
-  .hasil-suara { font-size: 18px; }
-  .kontrol-mikrofon button { flex: 1 1 100%; }
-}
-
 
 /* LOGIN, PROFIL, DAN RIWAYAT */
 #loginScreen{max-width:420px;margin:7vh auto;padding:24px;background:#fff;border:1px solid #dce9df;border-radius:18px;box-shadow:0 5px 22px #0000000d}
@@ -528,129 +431,73 @@ body, p, h1, h2, h3, h4, button, input, label,
 .password-toggle svg{width:19px;height:19px;display:block}
 #loginMessage{margin-top:12px;padding:10px;border-radius:8px;line-height:1.5;display:none}
 #loginMessage.error{display:block;background:#fff1f0;color:#a83232}
+#loginMessage.ok{display:block;background:#eff7f1;color:#176b50}
 #authActions{max-width:1050px;margin:10px auto;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
-#bottomActions{max-width:1050px;margin:20px auto 8px;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+#bottomActions{max-width:1050px;margin:18px auto 6px;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
 #userWelcome{color:var(--green);font-weight:bold}
 #historyPanel{display:none;max-width:1050px;margin:0 auto 20px;padding:18px;background:white;border:1px solid #dce9df;border-radius:14px}
 .history-row{padding:10px 0;border-bottom:1px solid #e8eee9;line-height:1.6}
 .history-row:last-child{border-bottom:0}
 .btn-secondary{background:#64756c}
-
-/* Tombol 3D Riwayat Saya & Keluar */
-.btn-3d {
-  position: relative;
-  border: none;
-  border-radius: 12px;
-  padding: 11px 22px;
-  font-weight: bold;
-  letter-spacing: 0.4px;
-  color: #ffffff;
-  cursor: pointer;
-  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-}
-.btn-3d:hover {
-  filter: brightness(1.06);
-  transform: translateY(-1px);
-}
-.btn-3d:active {
-  transform: translateY(3px);
-}
-.btn-3d-riwayat {
-  background: linear-gradient(180deg, #27946c 0%, #176b50 100%);
-  box-shadow: 0 4px 0 #0e4432, 0 7px 14px rgba(16, 75, 56, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-.btn-3d-riwayat:hover {
-  background: linear-gradient(180deg, #2ea579 0%, #197859 100%);
-  box-shadow: 0 5px 0 #0e4432, 0 9px 18px rgba(16, 75, 56, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-.btn-3d-riwayat:active {
-  box-shadow: 0 1px 0 #0e4432, 0 3px 6px rgba(16, 75, 56, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-.btn-3d-keluar {
-  background: linear-gradient(180deg, #d45252 0%, #a83232 100%);
-  box-shadow: 0 4px 0 #701e1e, 0 7px 14px rgba(168, 50, 50, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-.btn-3d-keluar:hover {
-  background: linear-gradient(180deg, #de5f5f 0%, #b53838 100%);
-  box-shadow: 0 5px 0 #701e1e, 0 9px 18px rgba(168, 50, 50, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-.btn-3d-keluar:active {
-  box-shadow: 0 1px 0 #701e1e, 0 3px 6px rgba(168, 50, 50, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.2);
-}
-
 #saveResultBtn{margin-top:12px;width:100%}
 body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-in) #bottomActions,body:not(.logged-in) main,body:not(.logged-in) footer{display:none}
-@media(max-width:600px){#loginScreen{margin:20px 14px;padding:18px}#authActions,#bottomActions{padding:0 14px}}
+body.logged-in #floatingApkNote{display:none}
 
 /* CATATAN MENGAMBANG INSTALL ANDROID */
-#floatingApkNote {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 999;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, #104b38 0%, #1d7555 70%, #c99b43 100%);
-  color: #ffffff;
-  border: 2px solid #d4af37;
-  border-radius: 999px;
-  padding: 10px 16px;
-  font-size: 12px;
-  font-weight: bold;
-  cursor: pointer;
-  box-shadow: 0 6px 18px rgba(16, 75, 56, 0.35);
-  transition: transform 0.15s ease, filter 0.15s ease;
+#floatingApkNote{
+  position:fixed;
+  right:16px;
+  bottom:16px;
+  z-index:999;
+  background:linear-gradient(135deg,#104b38,#21815d);
+  color:#fff;
+  border:2px solid #d4af37;
+  border-radius:50px;
+  padding:10px 16px;
+  font-size:12px;
+  font-weight:bold;
+  box-shadow:0 6px 20px rgba(16,75,56,0.35);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:8px;
 }
-#floatingApkNote:hover {
-  transform: translateY(-2px);
-  filter: brightness(1.06);
+#floatingApkNote:hover{transform:translateY(-2px)}
+#apkModalOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:1000;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
 }
-#floatingApkNote:active {
-  transform: translateY(1px);
+#apkModalOverlay.show{display:flex}
+#apkModal{
+  background:#fff;
+  max-width:380px;
+  width:100%;
+  border-radius:16px;
+  padding:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  line-height:1.6;
 }
-body.logged-in #floatingApkNote {
-  display: none;
-}
-#apkModalOverlay {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(0, 0, 0, 0.5);
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-#apkModalOverlay.show {
-  display: flex;
-}
-.apk-modal {
-  background: #ffffff;
-  border: 1px solid #d9e6dd;
-  border-radius: 16px;
-  max-width: 390px;
-  width: 100%;
-  padding: 18px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
-  color: var(--text);
-  line-height: 1.6;
-}
-.apk-modal h3 {
-  margin: 0 0 8px;
-  color: var(--green);
-  font-size: 14px;
-}
-.apk-modal ol {
-  margin: 8px 0 14px;
-  padding-left: 18px;
-}
-.apk-modal-actions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  flex-wrap: wrap;
+#apkModal h3{margin:0 0 8px;color:var(--green)}
+#apkModal ol{padding-left:18px;margin:8px 0 14px}
+
+@media(max-width:600px) {
+  .rincian-skor { grid-template-columns: repeat(2,1fr); }
+  .container { padding: 12px; }
+  .surat-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .surat-card { padding: 10px; }
+  .surat-arab { font-size: 20px; }
+  .ayat-item { font-size: 26px; line-height: 2.1; }
+  .halaman-hafalan { padding: 15px; }
+  .hasil-suara { font-size: 18px; }
+  .kontrol-mikrofon button { flex: 1 1 100%; }
+  #loginScreen{margin:20px 14px;padding:18px}
+  #authActions,#bottomActions{padding:0 14px}
 }
 </style>
 </head>
@@ -691,25 +538,22 @@ body.logged-in #floatingApkNote {
   <div class="auth-credit">by@kebek - 081329010779</div>
 </section>
 
-<button type="button" id="floatingApkNote" onclick="bukaPanduanAndroid()" title="Install ke HP Android">
-  <span>📲</span>
-  <span>Install di Android</span>
+<button id="floatingApkNote" type="button" onclick="bukaPanduanAndroid()">
+  📲 Install di Android
 </button>
 
-<div id="apkModalOverlay" onclick="if(event.target===this) tutupPanduanAndroid()">
-  <div class="apk-modal" role="dialog" aria-modal="true" aria-labelledby="apkModalTitle">
-    <h3 id="apkModalTitle">📲 Install Aplikasi ke Android</h3>
-    <p id="apkModalDesc" style="margin:0 0 8px;">
-      Browser tidak dapat membuat file <strong>.APK</strong> secara otomatis. Namun, Anda dapat menginstall aplikasi ini langsung ke layar utama HP Android sehingga tampil seperti aplikasi asli:
-    </p>
+<div id="apkModalOverlay" onclick="if(event.target===this)tutupPanduanAndroid()">
+  <div id="apkModal">
+    <h3>📲 Pasang Aplikasi di HP Android</h3>
+    <p style="margin:0 0 8px">Browser tidak dapat membuat file <strong>.apk</strong> secara otomatis, tetapi Anda dapat memasang aplikasi ini langsung ke layar utama HP seperti aplikasi Android asli:</p>
     <ol>
       <li>Buka halaman ini menggunakan <strong>Google Chrome</strong> di HP Android.</li>
-      <li>Ketuk tombol menu <strong>⋮</strong> (titik tiga) di pojok kanan atas Chrome.</li>
-      <li>Pilih <strong>"Tambahkan ke layar utama"</strong> atau <strong>"Install aplikasi"</strong>.</li>
-      <li>Ketuk <strong>Install / Tambahkan</strong>, ikon akan muncul di menu HP Anda.</li>
+      <li>Ketuk ikon titik tiga (<strong>⋮</strong>) di pojok kanan atas Chrome.</li>
+      <li>Pilih <strong>"Tambahkan ke layar utama"</strong> / <strong>"Install app"</strong>.</li>
+      <li>Ketuk <strong>Install / Tambah</strong>. Ikon aplikasi akan muncul di layar utama HP Anda.</li>
     </ol>
-    <div class="apk-modal-actions">
-      <button type="button" id="btnInstallPrompt" style="display:none" onclick="jalankanInstallPWA()">INSTALL SEKARANG</button>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button id="btnInstallPrompt" type="button" style="display:none" onclick="jalankanInstallPWA()">INSTALL SEKARANG</button>
       <button type="button" class="btn-secondary" onclick="tutupPanduanAndroid()">TUTUP</button>
     </div>
   </div>
@@ -724,6 +568,7 @@ body.logged-in #floatingApkNote {
 <div id="authActions">
   <span id="userWelcome">Selamat datang</span>
 </div>
+
 <main class="container">
 
   <section class="intro" id="intro">
@@ -733,15 +578,13 @@ body.logged-in #floatingApkNote {
     <p>Pilih juz dan surat yang ingin Anda hafalkan.</p>
   </section>
 
-  <nav class="juz-picker" id="juzTabs" aria-label="Pilih Juz 1 sampai 30">
+  <nav class="juz-picker" id="juzTabs" aria-label="Pilih Juz">
     <div class="juz-controls">
-      <button type="button" class="juz-nav-btn" onclick="geserJuz(-1)" title="Juz Sebelumnya">←</button>
-      <select id="juzSelect" class="juz-select" aria-label="Pilih Juz" onchange="pilihJuz(Number(this.value))"></select>
-      <button type="button" class="juz-nav-btn" onclick="geserJuz(1)" title="Juz Berikutnya">→</button>
+      <button type="button" class="juz-nav-btn" onclick="geserJuz(-1)" title="Juz sebelumnya">←</button>
+      <select id="juzSelect" class="juz-select" onchange="pilihJuz(this.value)"></select>
+      <button type="button" class="juz-nav-btn" onclick="geserJuz(1)" title="Juz berikutnya">→</button>
     </div>
-    <div class="juz-quick" aria-label="Pilihan cepat juz">
-      <button type="button" class="juz-chip" data-juz="0" onclick="pilihJuz(0)">Semua (114)</button>
-    </div>
+    <div class="juz-quick" aria-label="Pilihan cepat juz"></div>
   </nav>
 
   <input
@@ -752,18 +595,11 @@ body.logged-in #floatingApkNote {
     oninput="cariSurat()"
   >
 
-  <section
-    class="surat-grid"
-    id="daftarSurat">
-  </section>
+  <section class="surat-grid" id="daftarSurat"></section>
 
-  <section
-    class="halaman-hafalan"
-    id="halamanHafalan">
+  <section class="halaman-hafalan" id="halamanHafalan">
 
-    <button
-      class="btn-back"
-      onclick="kembaliKeDaftar()">
+    <button class="btn-back" onclick="kembaliKeDaftar()">
       ← KEMBALI KE DAFTAR SURAT
     </button>
 
@@ -773,17 +609,11 @@ body.logged-in #floatingApkNote {
       <div class="info-ayat" id="jumlahAyat"></div>
     </div>
 
-    <div
-      class="status-loading"
-      id="statusLoading">
+    <div class="status-loading" id="statusLoading">
       Memuat ayat Al-Qur'an...
     </div>
 
-    <div
-      class="daftar-ayat"
-      id="daftarAyat">
-    </div>
-
+    <div class="daftar-ayat" id="daftarAyat"></div>
 
     <section class="panel-setoran" aria-label="Setoran hafalan">
       <h3>SETORAN HAFALAN LANGSUNG</h3>
@@ -936,8 +766,8 @@ function isiDropdownJuz() {
   }
 
   const quick = document.querySelector('.juz-quick');
-  if (quick && quick.children.length <= 1) {
-    let chips = `<button type="button" class="juz-chip" data-juz="0" onclick="pilihJuz(0)">Semua (114)</button>`;
+  if (quick && quick.children.length === 0) {
+    let chips = '';
     for (let j = 1; j <= 30; j++) {
       chips += `<button type="button" class="juz-chip" data-juz="${j}" onclick="pilihJuz(${j})">Juz ${j}</button>`;
     }
@@ -982,30 +812,17 @@ function pilihJuz(juz) {
  ************************************************/
 
 function tampilkanSurat(data) {
-
-  const area =
-    document.getElementById('daftarSurat');
-
+  const area = document.getElementById('daftarSurat');
   area.innerHTML = data.map(s => `
     <article class="surat-card">
-
       <h3>${s[0]}. ${s[1]}</h3>
-
-      <div class="surat-arab" dir="rtl">
-        ${s[2]}
-      </div>
-
+      <div class="surat-arab" dir="rtl">${s[2]}</div>
       <p>Jumlah ayat: ${s[3]}</p>
-
-      <button
-        class="btn-full"
-        onclick="pilihSurat(${s[0]})">
+      <button class="btn-full" onclick="pilihSurat(${s[0]})">
         MULAI HAFALAN
       </button>
-
     </article>
   `).join('');
-
 }
 
 /************************************************
@@ -1035,86 +852,53 @@ function ambilAyat(nomor) {
  ************************************************/
 
 async function pilihSurat(nomor) {
-
   const s = surat.find(x => x[0] === nomor);
-
   if (!s) return;
 
-  document.getElementById('intro').style.display =
-    'none';
+  document.getElementById('intro').style.display = 'none';
+  document.getElementById('juzTabs').style.display = 'none';
+  document.getElementById('search').style.display = 'none';
+  document.getElementById('daftarSurat').style.display = 'none';
 
-  document.getElementById('juzTabs').style.display =
-    'none';
-
-  document.getElementById('search').style.display =
-    'none';
-
-  document.getElementById('daftarSurat').style.display =
-    'none';
-
-  const halaman =
-    document.getElementById('halamanHafalan');
-
+  const halaman = document.getElementById('halamanHafalan');
   halaman.style.display = 'block';
 
-  document.getElementById('namaSuratArab')
-    .textContent = s[2];
+  document.getElementById('namaSuratArab').textContent = s[2];
+  document.getElementById('namaSuratLatin').textContent = s[0] + '. ' + s[1];
+  document.getElementById('jumlahAyat').textContent = 'Jumlah ayat: ' + s[3];
 
-  document.getElementById('namaSuratLatin')
-    .textContent = s[0] + '. ' + s[1];
-
-  document.getElementById('jumlahAyat')
-    .textContent = 'Jumlah ayat: ' + s[3];
-
-  const status =
-    document.getElementById('statusLoading');
-
-  const area =
-    document.getElementById('daftarAyat');
+  const status = document.getElementById('statusLoading');
+  const area = document.getElementById('daftarAyat');
 
   status.style.display = 'block';
   status.textContent = 'Memuat ayat Al-Qur’an...';
-
   area.innerHTML = '';
   nomorSuratAktif = nomor;
   dataAyatAktif = [];
 
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 
   try {
-
     const hasil = await ambilAyat(nomor);
-
     if (!hasil.ayat || !hasil.ayat.length) {
       throw new Error('Ayat belum tersedia.');
     }
-
     status.style.display = 'none';
-
     dataAyatAktif = hasil.ayat;
     area.innerHTML = siapkanTeksAyat(hasil.ayat);
     teksTerdeteksi = '';
     perbaruiHasilSuara();
-
   } catch(error) {
-
     status.innerHTML = `
       <div class="pesan-error">
         <strong>Gagal memuat ayat.</strong><br>
         ${error.message}<br><br>
         Periksa koneksi internet dan coba kembali.
         <br><br>
-        <button onclick="pilihSurat(${nomor})">
-          COBA LAGI
-        </button>
+        <button onclick="pilihSurat(${nomor})">COBA LAGI</button>
       </div>
     `;
-
   }
-
 }
 
 /************************************************
@@ -1124,33 +908,16 @@ async function pilihSurat(nomor) {
 function kembaliKeDaftar() {
   if (pengenalSuara && sedangMerekam) pengenalSuara.stop();
   sedangMerekam = false;
-
-  document.getElementById('intro').style.display =
-    'block';
-
-  document.getElementById('juzTabs').style.display =
-    'block';
-
-  document.getElementById('search').style.display =
-    'block';
-
-  document.getElementById('daftarSurat').style.display =
-    'grid';
-
-  document.getElementById('halamanHafalan').style.display =
-    'none';
-
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  });
-
+  document.getElementById('intro').style.display = 'block';
+  document.getElementById('juzTabs').style.display = 'block';
+  document.getElementById('search').style.display = 'block';
+  document.getElementById('daftarSurat').style.display = 'grid';
+  document.getElementById('halamanHafalan').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
 
 /************************************************
  * PENGENALAN SUARA ARAB - MODE LATIHAN AWAL
- * Menggunakan Web Speech API pada Google Chrome.
  ************************************************/
 let pengenalSuara = null;
 let sedangMerekam = false;
@@ -1181,9 +948,7 @@ function tokenArab(teks) {
 }
 
 function jarakEdit(a, b) {
-  const dp = Array.from({ length: a.length + 1 }, () =>
-    Array(b.length + 1).fill(0)
-  );
+  const dp = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
   for (let i = 0; i <= a.length; i++) dp[i][0] = i;
   for (let j = 0; j <= b.length; j++) dp[0][j] = j;
   for (let i = 1; i <= a.length; i++) {
@@ -1200,12 +965,9 @@ function jarakEdit(a, b) {
 
 function kemiripanKata(a, b) {
   if (a === b) return 1;
-  const jarak = jarakEdit(a, b);
-  return 1 - jarak / Math.max(a.length, b.length, 1);
+  return 1 - jarakEdit(a, b) / Math.max(a.length, b.length, 1);
 }
 
-// Penyelarasan kata menggunakan edit-distance agar kata yang terlewat
-// dan kata tambahan ikut dihitung dalam skor.
 function hitungPenilaian(teksTarget, teksBaca) {
   const target = tokenArab(teksTarget);
   const baca = tokenArab(teksBaca);
@@ -1218,12 +980,12 @@ function hitungPenilaian(teksTarget, teksBaca) {
     for (let j=1;j<=m;j++) {
       const sim=kemiripanKata(target[i-1],baca[j-1]);
       const biayaGanti = sim===1 ? 0 : (sim>=0.65 ? 0.5 : 1);
-      const opciones=[
+      const opsi=[
         {v:dp[i-1][j-1]+biayaGanti,a:sim===1?'benar':(sim>=0.65?'mendekati':'salah')},
         {v:dp[i-1][j]+1,a:'kurang'},
         {v:dp[i][j-1]+1,a:'tambahan'}
       ].sort((x,y)=>x.v-y.v);
-      dp[i][j]=opciones[0].v; arah[i][j]=opciones[0].a;
+      dp[i][j]=opsi[0].v; arah[i][j]=opsi[0].a;
     }
   }
   const status=Array(n).fill('kurang');
@@ -1257,7 +1019,6 @@ function perbaruiWarnaAyat() {
     if (hasil.status[i] === 'benar') el.classList.add('benar');
     else if (hasil.status[i] === 'mendekati') el.classList.add('mendekati');
     else if (hasil.status[i] === 'salah') el.classList.add('salah');
-    // Kata yang belum terbaca tetap hitam.
   });
   tampilkanSkor(hasil);
   tampilkanEvaluasi(hasil);
@@ -1341,14 +1102,12 @@ function mulaiMikrofon() {
     return;
   }
   if (sedangMerekam) return;
-
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
   pengenalSuara = new SpeechRecognitionAPI();
   pengenalSuara.lang = 'ar-SA';
   pengenalSuara.continuous = true;
   pengenalSuara.interimResults = true;
   pengenalSuara.maxAlternatives = 3;
-
   teksTerdeteksi = '';
   sedangMerekam = true;
   document.getElementById('btnMulai').disabled = true;
@@ -1360,19 +1119,12 @@ function mulaiMikrofon() {
     let sementara = '';
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const hasil = event.results[i][0];
-      if (event.results[i].isFinal) {
-        teksTerdeteksi += ' ' + hasil.transcript;
-      } else {
-        sementara += ' ' + hasil.transcript;
-      }
+      if (event.results[i].isFinal) teksTerdeteksi += ' ' + hasil.transcript;
+      else sementara += ' ' + hasil.transcript;
     }
     teksTerdeteksi = teksTerdeteksi.replace(/\s+/g, ' ').trim();
     perbaruiHasilSuara();
-    if (sementara) {
-      status.textContent = 'Sedang mengenali: ' + sementara.trim();
-    } else {
-      status.textContent = 'Bacaan terdeteksi. Lanjutkan membaca atau tekan BERHENTI.';
-    }
+    status.textContent = sementara ? 'Sedang mengenali: ' + sementara.trim() : 'Bacaan terdeteksi. Lanjutkan membaca atau tekan BERHENTI.';
   };
 
   pengenalSuara.onerror = function(event) {
@@ -1408,9 +1160,7 @@ function mulaiMikrofon() {
 }
 
 function berhentiMikrofon() {
-  if (pengenalSuara && sedangMerekam) {
-    pengenalSuara.stop();
-  }
+  if (pengenalSuara && sedangMerekam) pengenalSuara.stop();
 }
 
 function resetPenilaian() {
@@ -1431,7 +1181,6 @@ function siapkanTeksAyat(ayat) {
     return `<div class="ayat-item" data-nomor-ayat="${a.nomor}">${kata}<span class="nomor-ayat">${a.nomor}</span></div>`;
   }).join('');
 }
-
 
 /************************************************
  * LOGIN, REGISTRASI, DAN RIWAYAT
@@ -1479,15 +1228,16 @@ function keluarAkun(){
   localStorage.removeItem('hafalan_token');tokenSesi='';penggunaAktif=null;document.body.classList.remove('logged-in');document.getElementById('loginScreen').style.display='block';document.getElementById('historyPanel').style.display='none';tampilMasuk();
 }
 function simpanHasilLatihan(){
-  if(!tokenSesi||!nomorSuratAktif){alert('Silakan login dan pilih surat terlebih dahulu.');return;}
-  if(!teksTerdeteksi.trim()){alert('Belum ada bacaan yang dikenali. Mulai membaca terlebih dahulu.');return;}
+  const status = document.getElementById('statusMikrofon');
+  if(!tokenSesi||!nomorSuratAktif){status.className='status-mikrofon error';status.textContent='Silakan login dan pilih surat terlebih dahulu.';return;}
+  if(!teksTerdeteksi.trim()){status.className='status-mikrofon error';status.textContent='Belum ada bacaan yang dikenali. Mulai membaca terlebih dahulu.';return;}
   const hasil=hitungPenilaian(dataAyatAktif.map(a=>a.teks).join(' '),teksTerdeteksi);
   const s=surat.find(x=>x[0]===nomorSuratAktif);
   const payload={nomorSurat:nomorSuratAktif,namaSurat:s?s[1]:'',nilai:hasil.nilai,benar:hasil.benar,mendekati:hasil.mendekati,salah:hasil.salah,kurang:hasil.kurang,tambahan:hasil.tambahan,teksDikenali:teksTerdeteksi,detail:hasil.detail};
   const btn=document.getElementById('saveResultBtn');btn.disabled=true;btn.textContent='MENYIMPAN...';
   panggilServer('savePractice', { token: tokenSesi, payload })
-    .then(r=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';alert(r.message||'Hasil latihan tersimpan.');})
-    .catch(e=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';alert(e.message||'Gagal menyimpan hasil.');});
+    .then(r=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';status.className='status-mikrofon';status.textContent=r.message||'Hasil latihan tersimpan.';})
+    .catch(e=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';status.className='status-mikrofon error';status.textContent=e.message||'Gagal menyimpan hasil.';});
 }
 function muatRiwayat(){
   document.getElementById('historyPanel').style.display='block';document.getElementById('historyContent').textContent='Memuat riwayat...';
@@ -1545,7 +1295,6 @@ async function jalankanInstallPWA() {
 /************************************************
  * JALANKAN APLIKASI
  ************************************************/
-
 pulihkanSesi();
 
 </script>
