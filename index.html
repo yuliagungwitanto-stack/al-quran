@@ -878,7 +878,7 @@ body.logged-in #floatingApkNote{display:none}
       <h3>SETORAN HAFALAN LANGSUNG</h3>
       <p>Tekan mulai, lalu baca ayat yang sedang ditampilkan dengan suara jelas.</p>
       <div class="kontrol-mikrofon">
-        <button type="button" id="btnMulai" onclick="mulaiMikrofon()">🎙 MULAI MEMBACA</button>
+        <button type="button" id="btnMulai" onclick="mulaiMikrofon()">🎙 MULAI MENGHAFAL</button>
         <button type="button" id="btnBerhenti" class="btn-stop" onclick="berhentiMikrofon()" disabled>■ BERHENTI</button>
         <button type="button" class="btn-reset" onclick="resetPenilaian()">↻ ULANGI</button>
       </div>
@@ -1371,7 +1371,7 @@ function tampilkanSkor(h) {
   set('predikatSkor',predikat);
   const cat=document.getElementById('catatanSkor');
   if(cat) {
-    if(!teksTerdeteksi) cat.textContent='Belum ada bacaan yang dikenali. Tekan MULAI MEMBACA untuk memulai penilaian.';
+    if(!teksTerdeteksi) cat.textContent='Belum ada bacaan yang dikenali. Tekan MULAI MENGHAFAL untuk memulai penilaian.';
     else cat.textContent=`Dari ${h.total} kata target: ${h.benar} cocok, ${h.mendekati} mendekati, ${h.salah} kesalahan (termasuk kata tambahan), dan ${h.kurang} kata belum terbaca. Nilai ini perkiraan berdasarkan transkripsi suara.`;
   }
 }
@@ -1504,7 +1504,7 @@ function resetPenilaian() {
   perbaruiHasilSuara();
   const status = document.getElementById('statusMikrofon');
   status.className = 'status-mikrofon';
-  status.textContent = 'Hasil latihan direset. Tekan MULAI MEMBACA untuk mencoba lagi.';
+  status.textContent = 'Hasil latihan direset. Tekan MULAI MENGHAFAL untuk mencoba lagi.';
 }
 
 function siapkanTeksAyat(ayat) {
