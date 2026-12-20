@@ -583,6 +583,75 @@ body, p, h1, h2, h3, h4, button, input, label,
 body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-in) #bottomActions,body:not(.logged-in) main,body:not(.logged-in) footer{display:none}
 @media(max-width:600px){#loginScreen{margin:20px 14px;padding:18px}#authActions,#bottomActions{padding:0 14px}}
 
+/* CATATAN MENGAMBANG INSTALL ANDROID */
+#floatingApkNote {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #104b38 0%, #1d7555 70%, #c99b43 100%);
+  color: #ffffff;
+  border: 2px solid #d4af37;
+  border-radius: 999px;
+  padding: 10px 16px;
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(16, 75, 56, 0.35);
+  transition: transform 0.15s ease, filter 0.15s ease;
+}
+#floatingApkNote:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.06);
+}
+#floatingApkNote:active {
+  transform: translateY(1px);
+}
+body.logged-in #floatingApkNote {
+  display: none;
+}
+#apkModalOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.5);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#apkModalOverlay.show {
+  display: flex;
+}
+.apk-modal {
+  background: #ffffff;
+  border: 1px solid #d9e6dd;
+  border-radius: 16px;
+  max-width: 390px;
+  width: 100%;
+  padding: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  color: var(--text);
+  line-height: 1.6;
+}
+.apk-modal h3 {
+  margin: 0 0 8px;
+  color: var(--green);
+  font-size: 14px;
+}
+.apk-modal ol {
+  margin: 8px 0 14px;
+  padding-left: 18px;
+}
+.apk-modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
 </style>
 </head>
 
@@ -622,6 +691,29 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
   <div class="auth-credit">by@kebek - 081329010779</div>
 </section>
 
+<button type="button" id="floatingApkNote" onclick="bukaPanduanAndroid()" title="Install ke HP Android">
+  <span>📲</span>
+  <span>Install di Android</span>
+</button>
+
+<div id="apkModalOverlay" onclick="if(event.target===this) tutupPanduanAndroid()">
+  <div class="apk-modal" role="dialog" aria-modal="true" aria-labelledby="apkModalTitle">
+    <h3 id="apkModalTitle">📲 Install Aplikasi ke Android</h3>
+    <p id="apkModalDesc" style="margin:0 0 8px;">
+      Browser tidak dapat membuat file <strong>.APK</strong> secara otomatis. Namun, Anda dapat menginstall aplikasi ini langsung ke layar utama HP Android sehingga tampil seperti aplikasi asli:
+    </p>
+    <ol>
+      <li>Buka halaman ini menggunakan <strong>Google Chrome</strong> di HP Android.</li>
+      <li>Ketuk tombol menu <strong>⋮</strong> (titik tiga) di pojok kanan atas Chrome.</li>
+      <li>Pilih <strong>"Tambahkan ke layar utama"</strong> atau <strong>"Install aplikasi"</strong>.</li>
+      <li>Ketuk <strong>Install / Tambahkan</strong>, ikon akan muncul di menu HP Anda.</li>
+    </ol>
+    <div class="apk-modal-actions">
+      <button type="button" id="btnInstallPrompt" style="display:none" onclick="jalankanInstallPWA()">INSTALL SEKARANG</button>
+      <button type="button" class="btn-secondary" onclick="tutupPanduanAndroid()">TUTUP</button>
+    </div>
+  </div>
+</div>
 
 <header>
   <div class="logo">📖</div>
@@ -1416,6 +1508,38 @@ function togglePassword(inputId, button){
   button.innerHTML = showing
     ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.5 0 2.8-.4 4-1"/></svg>'
     : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+}
+
+/************************************************
+ * CATATAN MENGAMBANG INSTALL ANDROID (PWA)
+ ************************************************/
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  const btn = document.getElementById('btnInstallPrompt');
+  if (btn) btn.style.display = 'inline-block';
+});
+
+function bukaPanduanAndroid() {
+  const overlay = document.getElementById('apkModalOverlay');
+  if (overlay) overlay.classList.add('show');
+}
+
+function tutupPanduanAndroid() {
+  const overlay = document.getElementById('apkModalOverlay');
+  if (overlay) overlay.classList.remove('show');
+}
+
+async function jalankanInstallPWA() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  const btn = document.getElementById('btnInstallPrompt');
+  if (btn) btn.style.display = 'none';
+  tutupPanduanAndroid();
 }
 
 /************************************************
