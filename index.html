@@ -517,6 +517,73 @@ footer .credit {
 .ayat-item.fokus-ulang { background:#fff8df; outline:2px solid #d69b12; border-radius:8px; }
 .tidak-ada-kesalahan { padding:10px; color:#315b43; background:#eff7f1; border-radius:8px; }
 
+/* PILIHAN MODE HAFALAN (PER SURAT / PER AYAT) */
+.mode-hafalan {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.mode-btn {
+  flex: 1 1 140px;
+  max-width: 210px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid #cde0d3;
+  background: #f6faf7;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.mode-btn:hover {
+  background: #e6f2ea;
+}
+.mode-btn.active {
+  background: var(--green);
+  color: #fff;
+  border-color: var(--green);
+}
+.nav-per-ayat {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background: #f3f7f4;
+  border: 1px solid #dce9df;
+}
+.nav-per-ayat.show {
+  display: flex;
+}
+.nav-per-ayat button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  background: var(--green);
+  color: #fff;
+}
+.nav-per-ayat button:disabled {
+  background: #b8c4bc;
+  cursor: not-allowed;
+}
+.nav-per-ayat select {
+  flex: 1 1 110px;
+  max-width: 160px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #cde0d3;
+  font-size: 12px;
+  font-weight: bold;
+  color: var(--dark);
+  background: #fff;
+  outline: none;
+}
+
 /* LOGIN, PROFIL, DAN RIWAYAT */
 #loginScreen{max-width:420px;margin:7vh auto;padding:24px;background:#fff;border:1px solid #dce9df;border-radius:18px;box-shadow:0 5px 22px #0000000d}
 #loginScreen h2{text-align:center;color:var(--green);margin-top:0}
@@ -761,6 +828,21 @@ body.logged-in #floatingApkNote{display:none}
       <h2 id="namaSuratArab"></h2>
       <h3 id="namaSuratLatin"></h3>
       <div class="info-ayat" id="jumlahAyat"></div>
+    </div>
+
+    <div class="mode-hafalan" id="modeHafalan" aria-label="Pilih mode hafalan">
+      <button type="button" class="mode-btn active" id="btnModeSurat" onclick="ubahModeHafalan('surat')">
+        1. Hafalan per Surat
+      </button>
+      <button type="button" class="mode-btn" id="btnModeAyat" onclick="ubahModeHafalan('ayat')">
+        2. Hafalan per Ayat
+      </button>
+    </div>
+
+    <div class="nav-per-ayat" id="navPerAyat" aria-label="Navigasi ayat">
+      <button type="button" id="btnAyatPrev" onclick="geserAyat(-1)">← Sebelumnya</button>
+      <select id="selectAyatAktif" onchange="pilihAyatAktif(this.value)"></select>
+      <button type="button" id="btnAyatNext" onclick="geserAyat(1)">Berikutnya →</button>
     </div>
 
     <div class="status-loading" id="statusLoading">
@@ -1042,9 +1124,9 @@ async function pilihSurat(nomor) {
     }
     status.style.display = 'none';
     dataAyatAktif = hasil.ayat;
-    area.innerHTML = siapkanTeksAyat(hasil.ayat);
-    teksTerdeteksi = '';
-    perbaruiHasilSuara();
+    modeHafalan = 'surat';
+    indeksAyatAktif = 0;
+    perbaruiTampilanAyat();
   } catch(error) {
     status.innerHTML = `
       <div class="pesan-error">
@@ -1084,6 +1166,69 @@ let sedangMerekam = false;
 let teksTerdeteksi = '';
 let nomorSuratAktif = null;
 let dataAyatAktif = [];
+let modeHafalan = 'surat';
+let indeksAyatAktif = 0;
+
+function ubahModeHafalan(mode) {
+  modeHafalan = mode;
+  hentikanAudioAyat();
+  resetPenilaian();
+  perbaruiTampilanAyat();
+}
+
+function geserAyat(arah) {
+  const baru = indeksAyatAktif + arah;
+  if (baru < 0 || baru >= dataAyatAktif.length) return;
+  indeksAyatAktif = baru;
+  hentikanAudioAyat();
+  resetPenilaian();
+  perbaruiTampilanAyat();
+}
+
+function pilihAyatAktif(idx) {
+  const n = Number(idx);
+  if (isNaN(n) || n < 0 || n >= dataAyatAktif.length) return;
+  indeksAyatAktif = n;
+  hentikanAudioAyat();
+  resetPenilaian();
+  perbaruiTampilanAyat();
+}
+
+function perbaruiTampilanAyat() {
+  const area = document.getElementById('daftarAyat');
+  const btnSurat = document.getElementById('btnModeSurat');
+  const btnAyat = document.getElementById('btnModeAyat');
+  const nav = document.getElementById('navPerAyat');
+  const select = document.getElementById('selectAyatAktif');
+  const btnPrev = document.getElementById('btnAyatPrev');
+  const btnNext = document.getElementById('btnAyatNext');
+
+  if (btnSurat) btnSurat.classList.toggle('active', modeHafalan === 'surat');
+  if (btnAyat) btnAyat.classList.toggle('active', modeHafalan === 'ayat');
+
+  if (!dataAyatAktif.length) {
+    if (nav) nav.classList.remove('show');
+    return;
+  }
+
+  if (modeHafalan === 'ayat') {
+    if (nav) nav.classList.add('show');
+    if (select) {
+      select.innerHTML = dataAyatAktif.map((a, i) =>
+        `<option value="${i}">Ayat ${a.nomor}</option>`
+      ).join('');
+      select.value = String(indeksAyatAktif);
+    }
+    if (btnPrev) btnPrev.disabled = indeksAyatAktif <= 0;
+    if (btnNext) btnNext.disabled = indeksAyatAktif >= dataAyatAktif.length - 1;
+    area.innerHTML = siapkanTeksAyat([dataAyatAktif[indeksAyatAktif]]);
+  } else {
+    if (nav) nav.classList.remove('show');
+    area.innerHTML = siapkanTeksAyat(dataAyatAktif);
+  }
+  teksTerdeteksi = '';
+  perbaruiHasilSuara();
+}
 
 function dukunganMikrofon() {
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -1467,9 +1612,13 @@ function simpanHasilLatihan(){
   const status = document.getElementById('statusMikrofon');
   if(!tokenSesi||!nomorSuratAktif){status.className='status-mikrofon error';status.textContent='Silakan login dan pilih surat terlebih dahulu.';return;}
   if(!teksTerdeteksi.trim()){status.className='status-mikrofon error';status.textContent='Belum ada bacaan yang dikenali. Mulai membaca terlebih dahulu.';return;}
-  const hasil=hitungPenilaian(dataAyatAktif.map(a=>a.teks).join(' '),teksTerdeteksi);
+  const ayatTarget = modeHafalan === 'ayat' && dataAyatAktif[indeksAyatAktif]
+    ? [dataAyatAktif[indeksAyatAktif]]
+    : dataAyatAktif;
+  const hasil=hitungPenilaian(ayatTarget.map(a=>a.teks).join(' '),teksTerdeteksi);
   const s=surat.find(x=>x[0]===nomorSuratAktif);
-  const payload={nomorSurat:nomorSuratAktif,namaSurat:s?s[1]:'',nilai:hasil.nilai,benar:hasil.benar,mendekati:hasil.mendekati,salah:hasil.salah,kurang:hasil.kurang,tambahan:hasil.tambahan,teksDikenali:teksTerdeteksi,detail:hasil.detail};
+  const labelNama = (s ? s[1] : '') + (modeHafalan === 'ayat' && dataAyatAktif[indeksAyatAktif] ? ' (Ayat ' + dataAyatAktif[indeksAyatAktif].nomor + ')' : '');
+  const payload={nomorSurat:nomorSuratAktif,namaSurat:labelNama,nilai:hasil.nilai,benar:hasil.benar,mendekati:hasil.mendekati,salah:hasil.salah,kurang:hasil.kurang,tambahan:hasil.tambahan,teksDikenali:teksTerdeteksi,detail:hasil.detail};
   const btn=document.getElementById('saveResultBtn');btn.disabled=true;btn.textContent='MENYIMPAN...';
   panggilServer('savePractice', { token: tokenSesi, payload })
     .then(r=>{btn.disabled=false;btn.textContent='SIMPAN HASIL LATIHAN';status.className='status-mikrofon';status.textContent=r.message||'Hasil latihan tersimpan.';})
