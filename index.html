@@ -604,7 +604,6 @@ body.logged-in #floatingApkNote{display:none}
   <div id="registerForm" style="display:none">
     <label for="registerName">Nama lengkap</label><input id="registerName" autocomplete="name" placeholder="Nama lengkap">
     <label for="registerUsername">Username</label><input id="registerUsername" type="text" autocomplete="username" placeholder="Contoh: ahmad_123">
-    <label for="registerEmail">Email</label><input id="registerEmail" type="email" autocomplete="email" placeholder="nama@email.com">
     <label for="registerPassword">Password (minimal 8 karakter)</label>
     <div class="password-wrap">
       <input id="registerPassword" type="password" autocomplete="new-password" placeholder="Buat password">
@@ -1367,11 +1366,10 @@ function masukAkun(){
 function daftarAkun(){
   const nama=document.getElementById('registerName').value.trim();
   const username=document.getElementById('registerUsername').value.trim();
-  const email=document.getElementById('registerEmail').value.trim();
   const password=document.getElementById('registerPassword').value;
-  if(!nama||!username||!email||!password){pesanLogin('Semua kolom wajib diisi.');return;}
+  if(!nama||!username||!password){pesanLogin('Semua kolom wajib diisi.');return;}
   pesanLogin('Membuat akun...','ok');
-  panggilServer('registerUser', { nama, username, email, password })
+  panggilServer('registerUser', { nama, username, email: '', password })
     .then(r=>{if(!r.ok){pesanLogin(r.message);return;}tokenSesi=r.token;localStorage.setItem('hafalan_token',tokenSesi);aktifkanAplikasi(r.user);})
     .catch(e=>pesanLogin(e.message||'Gagal membuat akun.'));
 }
