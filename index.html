@@ -486,6 +486,32 @@ body.logged-in #floatingApkNote{display:none}
 #apkModal h3{margin:0 0 8px;color:var(--green)}
 #apkModal ol{padding-left:18px;margin:8px 0 14px}
 
+/* MODAL KONFIRMASI KELUAR */
+#logoutModalOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:1001;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+#logoutModalOverlay.show{display:flex}
+#logoutModal{
+  background:#fff;
+  max-width:340px;
+  width:100%;
+  border-radius:16px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  line-height:1.6;
+}
+#logoutModal h3{margin:0 0 8px;color:#a83232}
+#logoutModal .logout-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+#logoutModal .logout-actions button{flex:1}
+
 @media(max-width:600px) {
   .rincian-skor { grid-template-columns: repeat(2,1fr); }
   .container { padding: 12px; }
@@ -555,6 +581,17 @@ body.logged-in #floatingApkNote{display:none}
     <div style="display:flex;gap:8px;justify-content:flex-end">
       <button id="btnInstallPrompt" type="button" style="display:none" onclick="jalankanInstallPWA()">INSTALL SEKARANG</button>
       <button type="button" class="btn-secondary" onclick="tutupPanduanAndroid()">TUTUP</button>
+    </div>
+  </div>
+</div>
+
+<div id="logoutModalOverlay" onclick="if(event.target===this)tutupKonfirmasiKeluar()">
+  <div id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+    <h3 id="logoutModalTitle">🚪 Konfirmasi Keluar</h3>
+    <p style="margin:0">Apakah Anda yakin ingin keluar dari akun?</p>
+    <div class="logout-actions">
+      <button type="button" class="btn-3d btn-3d-keluar" onclick="konfirmasiKeluarYa()">Iya</button>
+      <button type="button" class="btn-secondary" onclick="tutupKonfirmasiKeluar()">Tidak</button>
     </div>
   </div>
 </div>
@@ -1224,6 +1261,19 @@ function pulihkanSesi(){
     .catch(()=>{document.getElementById('loginScreen').style.display='block';});
 }
 function keluarAkun(){
+  const overlay = document.getElementById('logoutModalOverlay');
+  if (overlay) {
+    overlay.classList.add('show');
+    return;
+  }
+  konfirmasiKeluarYa();
+}
+function tutupKonfirmasiKeluar(){
+  const overlay = document.getElementById('logoutModalOverlay');
+  if (overlay) overlay.classList.remove('show');
+}
+function konfirmasiKeluarYa(){
+  tutupKonfirmasiKeluar();
   if(tokenSesi) panggilServer('logoutUser', { token: tokenSesi }).catch(()=>{});
   localStorage.removeItem('hafalan_token');tokenSesi='';penggunaAktif=null;document.body.classList.remove('logged-in');document.getElementById('loginScreen').style.display='block';document.getElementById('historyPanel').style.display='none';tampilMasuk();
 }
