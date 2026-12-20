@@ -286,6 +286,39 @@ button:hover {
   vertical-align: middle;
 }
 
+.btn-audio-ayat {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0 4px;
+  border-radius: 50%;
+  border: 1px solid #cde0d3;
+  background: #edf5ef;
+  color: var(--green);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: all 0.2s ease;
+  direction: ltr;
+}
+.btn-audio-ayat:hover {
+  background: var(--green);
+  color: #fff;
+}
+.btn-audio-ayat.memutar {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(201, 155, 67, 0.25);
+}
+.btn-audio-ayat svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+}
+
 .status-loading {
   text-align: center;
   padding: 30px 10px;
@@ -968,6 +1001,7 @@ async function pilihSurat(nomor) {
 function kembaliKeDaftar() {
   if (pengenalSuara && sedangMerekam) pengenalSuara.stop();
   sedangMerekam = false;
+  hentikanAudioAyat();
   document.getElementById('intro').style.display = 'block';
   document.getElementById('juzTabs').style.display = 'block';
   document.getElementById('search').style.display = 'block';
@@ -1238,8 +1272,72 @@ function siapkanTeksAyat(ayat) {
       const normal = normalisasiArab(k).replace(/"/g, '&quot;');
       return `<span class="kata-ayat" data-ayat="${a.nomor}" data-normal="${normal}">${k}</span>`;
     }).join(' ');
-    return `<div class="ayat-item" data-nomor-ayat="${a.nomor}">${kata}<span class="nomor-ayat">${a.nomor}</span></div>`;
+    return `<div class="ayat-item" data-nomor-ayat="${a.nomor}">${kata}<span class="nomor-ayat">${a.nomor}</span><button type="button" class="btn-audio-ayat" data-audio-ayat="${a.nomor}" onclick="putarAudioAyat(${nomorSuratAktif}, ${a.nomor}, this)" aria-label="Putar bacaan ayat ${a.nomor}" title="Putar bacaan ayat ${a.nomor}">${ikonSpeakerSVG(false)}</button></div>`;
   }).join('');
+}
+
+/************************************************
+ * PEMUTAR AUDIO PER AYAT (MUROTTAL)
+ ************************************************/
+let audioAyatAktif = null;
+let tombolAudioAktif = null;
+
+function ikonSpeakerSVG(memutar) {
+  if (memutar) {
+    return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+}
+
+function pad3(n) {
+  return String(n).padStart(3, '0');
+}
+
+function hentikanAudioAyat() {
+  if (audioAyatAktif) {
+    audioAyatAktif.pause();
+    audioAyatAktif.currentTime = 0;
+    audioAyatAktif = null;
+  }
+  if (tombolAudioAktif) {
+    tombolAudioAktif.classList.remove('memutar');
+    tombolAudioAktif.innerHTML = ikonSpeakerSVG(false);
+    tombolAudioAktif = null;
+  }
+}
+
+function putarAudioAyat(nomorSurat, nomorAyat, tombol) {
+  if (tombolAudioAktif === tombol && audioAyatAktif) {
+    hentikanAudioAyat();
+    return;
+  }
+
+  hentikanAudioAyat();
+
+  const url = `https://everyayah.com/data/Alafasy_128kbps/${pad3(nomorSurat)}${pad3(nomorAyat)}.mp3`;
+  const audio = new Audio(url);
+  audioAyatAktif = audio;
+  tombolAudioAktif = tombol;
+
+  tombol.classList.add('memutar');
+  tombol.innerHTML = ikonSpeakerSVG(true);
+
+  audio.onended = function() {
+    hentikanAudioAyat();
+  };
+
+  audio.onerror = function() {
+    hentikanAudioAyat();
+    const status = document.getElementById('statusMikrofon');
+    if (status) {
+      status.className = 'status-mikrofon error';
+      status.textContent = 'Gagal memutar audio ayat ' + nomorAyat + '. Periksa koneksi internet.';
+    }
+  };
+
+  audio.play().catch(function() {
+    hentikanAudioAyat();
+  });
 }
 
 /************************************************
