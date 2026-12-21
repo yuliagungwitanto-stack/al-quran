@@ -298,6 +298,17 @@ button:hover {
   margin: 8px;
 }
 
+.judul-surat-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.judul-surat-row h3 {
+  margin: 0;
+}
+
 .info-ayat {
   color: #78867e;
   font-size: 12px;
@@ -915,7 +926,19 @@ body.logged-in #floatingApkNote{display:none}
 
     <div class="header-hafalan">
       <h2 id="namaSuratArab"></h2>
-      <h3 id="namaSuratLatin"></h3>
+      <div class="judul-surat-row">
+        <h3 id="namaSuratLatin"></h3>
+        <button
+          type="button"
+          id="btnAudioSurat"
+          class="btn-audio-ayat"
+          onclick="putarAudioSurat(this)"
+          aria-label="Putar bacaan seluruh surat"
+          title="Putar bacaan seluruh surat"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+      </div>
       <div class="info-ayat" id="jumlahAyat"></div>
     </div>
 
@@ -1311,6 +1334,7 @@ function perbaruiTampilanAyat() {
   const area = document.getElementById('daftarAyat');
   const btnSurat = document.getElementById('btnModeSurat');
   const btnAyat = document.getElementById('btnModeAyat');
+  const btnAudioSurat = document.getElementById('btnAudioSurat');
   const nav = document.getElementById('navPerAyat');
   const select = document.getElementById('selectAyatAktif');
   const btnPrev = document.getElementById('btnAyatPrev');
@@ -1318,6 +1342,7 @@ function perbaruiTampilanAyat() {
 
   if (btnSurat) btnSurat.classList.toggle('active', modeHafalan === 'surat');
   if (btnAyat) btnAyat.classList.toggle('active', modeHafalan === 'ayat');
+  if (btnAudioSurat) btnAudioSurat.style.display = modeHafalan === 'surat' ? 'inline-flex' : 'none';
 
   if (!dataAyatAktif.length) {
     if (nav) nav.classList.remove('show');
@@ -1334,10 +1359,10 @@ function perbaruiTampilanAyat() {
     }
     if (btnPrev) btnPrev.disabled = indeksAyatAktif <= 0;
     if (btnNext) btnNext.disabled = indeksAyatAktif >= dataAyatAktif.length - 1;
-    area.innerHTML = siapkanTeksAyat([dataAyatAktif[indeksAyatAktif]]);
+    area.innerHTML = siapkanTeksAyat([dataAyatAktif[indeksAyatAktif]], true);
   } else {
     if (nav) nav.classList.remove('show');
-    area.innerHTML = siapkanTeksAyat(dataAyatAktif);
+    area.innerHTML = siapkanTeksAyat(dataAyatAktif, false);
   }
   teksTerdeteksi = '';
   perbaruiHasilSuara();
@@ -1586,17 +1611,22 @@ function resetPenilaian() {
   teksTerdeteksi = '';
   perbaruiHasilSuara();
   const status = document.getElementById('statusMikrofon');
-  status.className = 'status-mikrofon';
-  status.textContent = 'Hasil latihan direset. Tekan MULAI MENGHAFAL untuk mencoba lagi.';
+  if (status) {
+    status.className = 'status-mikrofon';
+    status.textContent = 'Penilaian direset. Tekan MULAI MENGHAFAL untuk mencoba lagi.';
+  }
 }
 
-function siapkanTeksAyat(ayat) {
+function siapkanTeksAyat(ayat, tampilkanAudioPerAyat = true) {
   return ayat.map(a => {
     const kata = a.teks.trim().split(/\s+/).map(k => {
       const normal = normalisasiArab(k).replace(/"/g, '&quot;');
       return `<span class="kata-ayat" data-ayat="${a.nomor}" data-normal="${normal}">${k}</span>`;
     }).join(' ');
-    return `<div class="ayat-item" data-nomor-ayat="${a.nomor}">${kata}<span class="nomor-ayat">${a.nomor}</span><button type="button" class="btn-audio-ayat" data-audio-ayat="${a.nomor}" onclick="putarAudioAyat(${nomorSuratAktif}, ${a.nomor}, this)" aria-label="Putar bacaan ayat ${a.nomor}" title="Putar bacaan ayat ${a.nomor}">${ikonSpeakerSVG(false)}</button></div>`;
+    const tombolAudio = tampilkanAudioPerAyat
+      ? `<button type="button" class="btn-audio-ayat" data-audio-ayat="${a.nomor}" onclick="putarAudioAyat(${nomorSuratAktif}, ${a.nomor}, this)" aria-label="Putar bacaan ayat ${a.nomor}" title="Putar bacaan ayat ${a.nomor}">${ikonSpeakerSVG(false)}</button>`
+      : '';
+    return `<div class="ayat-item" data-nomor-ayat="${a.nomor}">${kata}<span class="nomor-ayat">${a.nomor}</span>${tombolAudio}</div>`;
   }).join('');
 }
 
@@ -1605,6 +1635,8 @@ function siapkanTeksAyat(ayat) {
  ************************************************/
 let audioAyatAktif = null;
 let tombolAudioAktif = null;
+let sedangPutarSurat = false;
+let indeksPutarSurat = 0;
 let qoriAktif = localStorage.getItem('hafalan_qori') || 'Alafasy_128kbps';
 
 function ubahQori(nilai) {
@@ -1630,6 +1662,7 @@ function pad3(n) {
 }
 
 function hentikanAudioAyat() {
+  sedangPutarSurat = false;
   if (audioAyatAktif) {
     audioAyatAktif.pause();
     audioAyatAktif.currentTime = 0;
@@ -1640,6 +1673,52 @@ function hentikanAudioAyat() {
     tombolAudioAktif.innerHTML = ikonSpeakerSVG(false);
     tombolAudioAktif = null;
   }
+}
+
+function putarAudioSurat(tombol) {
+  if (tombolAudioAktif === tombol) {
+    hentikanAudioAyat();
+    return;
+  }
+  hentikanAudioAyat();
+  if (!nomorSuratAktif || !dataAyatAktif.length) return;
+
+  sedangPutarSurat = true;
+  indeksPutarSurat = 0;
+  tombolAudioAktif = tombol;
+  tombol.classList.add('memutar');
+  tombol.innerHTML = ikonSpeakerSVG(true);
+  lanjutPutarAudioSurat();
+}
+
+function lanjutPutarAudioSurat() {
+  if (!sedangPutarSurat || indeksPutarSurat >= dataAyatAktif.length) {
+    hentikanAudioAyat();
+    return;
+  }
+  const ayat = dataAyatAktif[indeksPutarSurat];
+  const url = `https://everyayah.com/data/${qoriAktif}/${pad3(nomorSuratAktif)}${pad3(ayat.nomor)}.mp3`;
+  const audio = new Audio(url);
+  audioAyatAktif = audio;
+
+  audio.onended = function() {
+    if (!sedangPutarSurat) return;
+    indeksPutarSurat++;
+    lanjutPutarAudioSurat();
+  };
+
+  audio.onerror = function() {
+    hentikanAudioAyat();
+    const status = document.getElementById('statusMikrofon');
+    if (status) {
+      status.className = 'status-mikrofon error';
+      status.textContent = 'Gagal memutar audio ayat ' + ayat.nomor + '. Periksa koneksi internet.';
+    }
+  };
+
+  audio.play().catch(function() {
+    hentikanAudioAyat();
+  });
 }
 
 function putarAudioAyat(nomorSurat, nomorAyat, tombol) {
