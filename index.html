@@ -932,24 +932,6 @@ body.logged-in #floatingApkNote{display:none}
       بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
     </div>
 
-    <div class="qori-picker" id="qoriPicker" aria-label="Pilih Qori atau Voice">
-      <label for="selectQori">🔊 Voice / Qori:</label>
-      <select id="selectQori" onchange="ubahQori(this.value)">
-        <optgroup label="Pria — Tartil / Mirip Metode Ummi">
-          <option value="Husary_128kbps">Pria: Al-Husary (Tartil / Pelan - Rekomendasi Ummi)</option>
-          <option value="Husary_Muallim_128kbps">Pria: Al-Husary Muallim (Guru &amp; Talaqqi)</option>
-          <option value="Minshawy_Murattal_128kbps">Pria: Al-Minshawi (Murattal Pelan &amp; Jelas)</option>
-          <option value="Alafasy_128kbps">Pria: Mishary Rashid Alafasy</option>
-          <option value="Abdurrahmaan_As-Sudais_192kbps">Pria: Abdurrahman As-Sudais</option>
-          <option value="Saood_ash-Shuraym_128kbps">Pria: Sa'ud Asy-Syuraim</option>
-          <option value="Abdul_Basit_Murattal_192kbps">Pria: Abdul Basit (Murattal)</option>
-        </optgroup>
-        <optgroup label="Wanita — Gaya Ummi (Suara Perangkat)">
-          <option value="tts_wanita_ummi">Wanita: Gaya Ummi (Pelan &amp; Jelas - TTS)</option>
-        </optgroup>
-      </select>
-    </div>
-
     <div class="nav-per-ayat" id="navPerAyat" aria-label="Navigasi ayat">
       <button type="button" id="btnAyatPrev" onclick="geserAyat(-1)">← Sebelumnya</button>
       <select id="selectAyatAktif" onchange="pilihAyatAktif(this.value)"></select>
