@@ -898,20 +898,15 @@ body.logged-in #floatingApkNote{display:none}
     </div>
 
     <div class="qori-picker" id="qoriPicker" aria-label="Pilih Qori atau Voice">
-      <label for="selectQori">🔊 Voice / Qori:</label>
+      <label for="selectQori">🔊 Pilihan Qori:</label>
       <select id="selectQori" onchange="ubahQori(this.value)">
-        <optgroup label="Pria — Tartil / Mirip Metode Ummi">
-          <option value="Husary_128kbps">Pria: Al-Husary (Tartil / Pelan - Rekomendasi Ummi)</option>
-          <option value="Husary_Muallim_128kbps">Pria: Al-Husary Muallim (Guru &amp; Talaqqi)</option>
-          <option value="Minshawy_Murattal_128kbps">Pria: Al-Minshawi (Murattal Pelan &amp; Jelas)</option>
-          <option value="Alafasy_128kbps">Pria: Mishary Rashid Alafasy</option>
-          <option value="Abdurrahmaan_As-Sudais_192kbps">Pria: Abdurrahman As-Sudais</option>
-          <option value="Saood_ash-Shuraym_128kbps">Pria: Sa'ud Asy-Syuraim</option>
-          <option value="Abdul_Basit_Murattal_192kbps">Pria: Abdul Basit (Murattal)</option>
-        </optgroup>
-        <optgroup label="Wanita — Gaya Ummi (Suara Perangkat)">
-          <option value="tts_wanita_ummi">Wanita: Gaya Ummi (Pelan &amp; Jelas - TTS)</option>
-        </optgroup>
+        <option value="Husary_128kbps">Al-Husary (Tartil / Pelan)</option>
+        <option value="Husary_Muallim_128kbps">Al-Husary Muallim (Talaqqi)</option>
+        <option value="Minshawy_Murattal_128kbps">Al-Minshawi (Murattal Pelan)</option>
+        <option value="Alafasy_128kbps">Mishary Rashid Alafasy</option>
+        <option value="Abdurrahmaan_As-Sudais_192kbps">Abdurrahman As-Sudais</option>
+        <option value="Saood_ash-Shuraym_128kbps">Sa'ud Asy-Syuraim</option>
+        <option value="Abdul_Basit_Murattal_192kbps">Abdul Basit (Murattal)</option>
       </select>
     </div>
 
@@ -1609,9 +1604,6 @@ function hentikanAudioAyat() {
     audioAyatAktif.currentTime = 0;
     audioAyatAktif = null;
   }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.cancel();
-  }
   if (tombolAudioAktif) {
     tombolAudioAktif.classList.remove('memutar');
     tombolAudioAktif.innerHTML = ikonSpeakerSVG(false);
@@ -1627,43 +1619,7 @@ function putarAudioAyat(nomorSurat, nomorAyat, tombol) {
 
   hentikanAudioAyat();
 
-  // Mode Suara Wanita (Gaya Ummi - Text-to-Speech Bahasa Arab)
-  if (qoriAktif === 'tts_wanita_ummi') {
-    if (!('speechSynthesis' in window)) {
-      const status = document.getElementById('statusMikrofon');
-      if (status) {
-        status.className = 'status-mikrofon error';
-        status.textContent = 'Browser ini belum mendukung fitur suara (TTS) untuk mode wanita.';
-      }
-      return;
-    }
-    const dataAyat = dataAyatAktif.find(a => Number(a.nomor) === Number(nomorAyat));
-    if (!dataAyat) return;
-
-    const utter = new SpeechSynthesisUtterance(dataAyat.teks);
-    utter.lang = 'ar-SA';
-    utter.rate = 0.72;  // Tempo pelan & jelas ala metode Ummi
-    utter.pitch = 1.18; // Nada lebih lembut / wanita
-
-    const voices = window.speechSynthesis.getVoices();
-    const suaraArabWanita = voices.find(v =>
-      v.lang.toLowerCase().startsWith('ar') &&
-      /female|woman|zira|salma|laila|hoda|naayf|mariam|fatima/i.test(v.name)
-    ) || voices.find(v => v.lang.toLowerCase().startsWith('ar'));
-    if (suaraArabWanita) utter.voice = suaraArabWanita;
-
-    tombolAudioAktif = tombol;
-    tombol.classList.add('memutar');
-    tombol.innerHTML = ikonSpeakerSVG(true);
-
-    utter.onend = function() { hentikanAudioAyat(); };
-    utter.onerror = function() { hentikanAudioAyat(); };
-
-    window.speechSynthesis.speak(utter);
-    return;
-  }
-
-  // Mode Qori Pria (Audio Murottal per Ayat)
+  // Audio Murottal per Ayat
   const url = `https://everyayah.com/data/${qoriAktif}/${pad3(nomorSurat)}${pad3(nomorAyat)}.mp3`;
   const audio = new Audio(url);
   audioAyatAktif = audio;
