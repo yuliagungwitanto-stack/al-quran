@@ -319,6 +319,34 @@ button:hover {
   display: block;
 }
 
+.qori-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  flex-wrap: wrap;
+}
+.qori-picker label {
+  font-size: 11px;
+  font-weight: bold;
+  color: var(--green);
+}
+.qori-picker select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #cde0d3;
+  background: #f6faf7;
+  color: var(--dark);
+  font-size: 11px;
+  font-weight: bold;
+  outline: none;
+  cursor: pointer;
+}
+.qori-picker select:focus {
+  border-color: var(--green);
+}
+
 .daftar-ayat {
   margin-top: 8px;
 }
@@ -860,6 +888,24 @@ body.logged-in #floatingApkNote{display:none}
 
     <div class="bismillah-box" id="bismillahHeader" aria-label="Bismillahirrahmanirrahim">
       بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ
+    </div>
+
+    <div class="qori-picker" id="qoriPicker" aria-label="Pilih Qori atau Voice">
+      <label for="selectQori">🔊 Voice / Qori:</label>
+      <select id="selectQori" onchange="ubahQori(this.value)">
+        <optgroup label="Pria — Tartil / Mirip Metode Ummi">
+          <option value="Husary_128kbps">Pria: Al-Husary (Tartil / Pelan - Rekomendasi Ummi)</option>
+          <option value="Husary_Muallim_128kbps">Pria: Al-Husary Muallim (Guru &amp; Talaqqi)</option>
+          <option value="Minshawy_Murattal_128kbps">Pria: Al-Minshawi (Murattal Pelan &amp; Jelas)</option>
+          <option value="Alafasy_128kbps">Pria: Mishary Rashid Alafasy</option>
+          <option value="Abdurrahmaan_As-Sudais_192kbps">Pria: Abdurrahman As-Sudais</option>
+          <option value="Saood_ash-Shuraym_128kbps">Pria: Sa'ud Asy-Syuraim</option>
+          <option value="Abdul_Basit_Murattal_192kbps">Pria: Abdul Basit (Murattal)</option>
+        </optgroup>
+        <optgroup label="Wanita — Gaya Ummi (Suara Perangkat)">
+          <option value="tts_wanita_ummi">Wanita: Gaya Ummi (Pelan &amp; Jelas - TTS)</option>
+        </optgroup>
+      </select>
     </div>
 
     <div class="nav-per-ayat" id="navPerAyat" aria-label="Navigasi ayat">
@@ -1522,6 +1568,18 @@ function siapkanTeksAyat(ayat) {
  ************************************************/
 let audioAyatAktif = null;
 let tombolAudioAktif = null;
+let qoriAktif = localStorage.getItem('hafalan_qori') || 'Alafasy_128kbps';
+
+function ubahQori(nilai) {
+  qoriAktif = nilai;
+  localStorage.setItem('hafalan_qori', qoriAktif);
+  hentikanAudioAyat();
+}
+
+(function initQoriSelect() {
+  const sel = document.getElementById('selectQori');
+  if (sel) sel.value = qoriAktif;
+})();
 
 function ikonSpeakerSVG(memutar) {
   if (memutar) {
@@ -1540,6 +1598,9 @@ function hentikanAudioAyat() {
     audioAyatAktif.currentTime = 0;
     audioAyatAktif = null;
   }
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.cancel();
+  }
   if (tombolAudioAktif) {
     tombolAudioAktif.classList.remove('memutar');
     tombolAudioAktif.innerHTML = ikonSpeakerSVG(false);
@@ -1548,14 +1609,51 @@ function hentikanAudioAyat() {
 }
 
 function putarAudioAyat(nomorSurat, nomorAyat, tombol) {
-  if (tombolAudioAktif === tombol && audioAyatAktif) {
+  if (tombolAudioAktif === tombol) {
     hentikanAudioAyat();
     return;
   }
 
   hentikanAudioAyat();
 
-  const url = `https://everyayah.com/data/Alafasy_128kbps/${pad3(nomorSurat)}${pad3(nomorAyat)}.mp3`;
+  // Mode Suara Wanita (Gaya Ummi - Text-to-Speech Bahasa Arab)
+  if (qoriAktif === 'tts_wanita_ummi') {
+    if (!('speechSynthesis' in window)) {
+      const status = document.getElementById('statusMikrofon');
+      if (status) {
+        status.className = 'status-mikrofon error';
+        status.textContent = 'Browser ini belum mendukung fitur suara (TTS) untuk mode wanita.';
+      }
+      return;
+    }
+    const dataAyat = dataAyatAktif.find(a => Number(a.nomor) === Number(nomorAyat));
+    if (!dataAyat) return;
+
+    const utter = new SpeechSynthesisUtterance(dataAyat.teks);
+    utter.lang = 'ar-SA';
+    utter.rate = 0.72;  // Tempo pelan & jelas ala metode Ummi
+    utter.pitch = 1.18; // Nada lebih lembut / wanita
+
+    const voices = window.speechSynthesis.getVoices();
+    const suaraArabWanita = voices.find(v =>
+      v.lang.toLowerCase().startsWith('ar') &&
+      /female|woman|zira|salma|laila|hoda|naayf|mariam|fatima/i.test(v.name)
+    ) || voices.find(v => v.lang.toLowerCase().startsWith('ar'));
+    if (suaraArabWanita) utter.voice = suaraArabWanita;
+
+    tombolAudioAktif = tombol;
+    tombol.classList.add('memutar');
+    tombol.innerHTML = ikonSpeakerSVG(true);
+
+    utter.onend = function() { hentikanAudioAyat(); };
+    utter.onerror = function() { hentikanAudioAyat(); };
+
+    window.speechSynthesis.speak(utter);
+    return;
+  }
+
+  // Mode Qori Pria (Audio Murottal per Ayat)
+  const url = `https://everyayah.com/data/${qoriAktif}/${pad3(nomorSurat)}${pad3(nomorAyat)}.mp3`;
   const audio = new Audio(url);
   audioAyatAktif = audio;
   tombolAudioAktif = tombol;
