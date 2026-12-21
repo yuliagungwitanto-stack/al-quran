@@ -321,15 +321,17 @@ button:hover {
 
 .qori-picker {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
   margin: 0 0 10px;
-  padding: 8px 12px;
+  padding: 10px 12px;
   border-radius: 12px;
   background: linear-gradient(135deg, #fff5f5 0%, #fdecec 100%);
   border: 1px solid #f0b8b8;
-  flex-wrap: wrap;
+  width: 100%;
+  overflow: hidden;
 }
 .qori-picker label {
   font-size: 11px;
@@ -337,7 +339,10 @@ button:hover {
   color: #a83232;
 }
 .qori-picker select {
-  padding: 6px 10px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid #e0a0a0;
   background: #ffffff;
@@ -346,29 +351,11 @@ button:hover {
   font-weight: bold;
   outline: none;
   cursor: pointer;
+  text-overflow: ellipsis;
 }
 .qori-picker select:focus {
   border-color: #a83232;
   box-shadow: 0 0 0 2px rgba(168, 50, 50, 0.15);
-}
-.qori-picker label {
-  font-size: 11px;
-  font-weight: bold;
-  color: var(--green);
-}
-.qori-picker select {
-  padding: 6px 10px;
-  border-radius: 8px;
-  border: 1px solid #cde0d3;
-  background: #f6faf7;
-  color: var(--dark);
-  font-size: 11px;
-  font-weight: bold;
-  outline: none;
-  cursor: pointer;
-}
-.qori-picker select:focus {
-  border-color: var(--green);
 }
 
 .daftar-ayat {
