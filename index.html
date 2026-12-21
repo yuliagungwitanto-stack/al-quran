@@ -96,6 +96,9 @@ header p {
 .header-btn-right {
   right: 12px;
 }
+.header-btn-fullscreen {
+  right: 52px;
+}
 
 .container {
   max-width: 1050px;
@@ -656,6 +659,21 @@ footer .credit {
 #loginMessage{margin-top:12px;padding:10px;border-radius:8px;line-height:1.5;display:none}
 #loginMessage.error{display:block;background:#fff1f0;color:#a83232}
 #loginMessage.ok{display:block;background:#eff7f1;color:#176b50}
+.auth-switch{text-align:center;margin:14px 0 0;color:#4f5f56}
+.btn-auth-switch{
+  display:inline-block;
+  margin-left:6px;
+  padding:7px 14px;
+  border-radius:8px;
+  border:1px solid #cde0d3;
+  background:#edf5ef;
+  color:var(--green);
+  font-size:11px;
+  font-weight:bold;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.btn-auth-switch:hover{background:var(--green);color:#fff;border-color:var(--green)}
 #authActions{max-width:1050px;margin:10px auto;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 #bottomActions{max-width:1050px;margin:18px auto 6px;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
 #userWelcome{color:#fff6dc;font-weight:bold;position:relative;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,0.28)}
@@ -767,7 +785,7 @@ body.logged-in #floatingApkNote{display:none}
       </button>
     </div>
     <button class="btn-full" style="margin-top:16px" onclick="masukAkun()">MASUK</button>
-    <p style="text-align:center;margin:14px 0 0">Belum punya akun? <a href="#" onclick="tampilDaftar();return false">Daftar di sini</a></p>
+    <p class="auth-switch">Belum punya akun? <button type="button" class="btn-auth-switch" onclick="tampilDaftar()">Daftar di sini</button></p>
   </div>
   <div id="registerForm" style="display:none">
     <label for="registerName">Nama lengkap</label><input id="registerName" autocomplete="name" placeholder="Nama lengkap">
@@ -780,7 +798,7 @@ body.logged-in #floatingApkNote{display:none}
       </button>
     </div>
     <button class="btn-full" style="margin-top:16px" onclick="daftarAkun()">BUAT AKUN</button>
-    <p style="text-align:center;margin:14px 0 0">Sudah punya akun? <a href="#" onclick="tampilMasuk();return false">Masuk</a></p>
+    <p class="auth-switch">Sudah punya akun? <button type="button" class="btn-auth-switch" onclick="tampilMasuk()">Masuk</button></p>
   </div>
   <div id="loginMessage"></div>
   <p style="font-size:11px;color:#718078;line-height:1.5">Akun dan riwayat latihan disimpan pada Google Sheets pemilik aplikasi. Jangan gunakan password yang sama dengan akun penting lainnya.</p>
@@ -830,6 +848,19 @@ body.logged-in #floatingApkNote{display:none}
   >
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>
+    </svg>
+  </button>
+
+  <button
+    type="button"
+    id="headerFullscreenBtn"
+    class="header-icon-btn header-btn-fullscreen"
+    onclick="toggleFullscreen()"
+    aria-label="Layar penuh"
+    title="Layar penuh"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/>
     </svg>
   </button>
 
@@ -1771,6 +1802,71 @@ async function jalankanInstallPWA() {
   if (btn) btn.style.display = 'none';
   tutupPanduanAndroid();
 }
+
+/************************************************
+ * MODE FULLSCREEN (LAYAR PENUH)
+ ************************************************/
+function ikonFullscreenSVG(aktif) {
+  if (aktif) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
+  }
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+}
+
+function sedangFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+}
+
+function masukFullscreen() {
+  const el = document.documentElement;
+  if (sedangFullscreen()) return;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+  if (req) {
+    try {
+      const p = req.call(el);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+}
+
+function keluarFullscreen() {
+  const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+  if (exit && sedangFullscreen()) {
+    try {
+      const p = exit.call(document);
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+}
+
+function toggleFullscreen() {
+  if (sedangFullscreen()) {
+    keluarFullscreen();
+  } else {
+    masukFullscreen();
+  }
+}
+
+function perbaruiIkonFullscreen() {
+  const btn = document.getElementById('headerFullscreenBtn');
+  if (!btn) return;
+  const aktif = sedangFullscreen();
+  btn.innerHTML = ikonFullscreenSVG(aktif);
+  btn.setAttribute('aria-label', aktif ? 'Keluar layar penuh' : 'Layar penuh');
+  btn.setAttribute('title', aktif ? 'Keluar layar penuh' : 'Layar penuh');
+}
+
+document.addEventListener('fullscreenchange', perbaruiIkonFullscreen);
+document.addEventListener('webkitfullscreenchange', perbaruiIkonFullscreen);
+
+// Upaya otomatis fullscreen saat aplikasi dibuka & pada interaksi pertama
+window.addEventListener('load', () => {
+  masukFullscreen();
+});
+document.addEventListener('click', function autoFsOnce() {
+  masukFullscreen();
+  document.removeEventListener('click', autoFsOnce);
+}, { once: true });
 
 /************************************************
  * JALANKAN APLIKASI
