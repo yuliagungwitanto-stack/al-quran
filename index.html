@@ -428,6 +428,14 @@ button:hover {
   color: #fff;
   box-shadow: 0 0 0 3px rgba(201, 155, 67, 0.25);
 }
+.btn-audio-ayat:disabled {
+  background: #e9eee9;
+  border-color: #d2ddd6;
+  color: #9aa8a0;
+  cursor: not-allowed;
+  opacity: 0.65;
+  box-shadow: none;
+}
 .btn-audio-ayat svg {
   width: 15px;
   height: 15px;
@@ -593,9 +601,29 @@ footer .credit {
 .mode-hafalan {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 8px;
   margin-bottom: 14px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+.mode-btn {
+  flex: 1 1 120px;
+  max-width: 200px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  border: 1px solid #cde0d3;
+  background: #f6faf7;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.mode-hafalan .btn-audio-ayat {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  margin: 0;
 }
 .mode-btn {
   flex: 1 1 140px;
@@ -928,16 +956,6 @@ body.logged-in #floatingApkNote{display:none}
       <h2 id="namaSuratArab"></h2>
       <div class="judul-surat-row">
         <h3 id="namaSuratLatin"></h3>
-        <button
-          type="button"
-          id="btnAudioSurat"
-          class="btn-audio-ayat"
-          onclick="putarAudioSurat(this)"
-          aria-label="Putar bacaan seluruh surat"
-          title="Putar bacaan seluruh surat"
-        >
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        </button>
       </div>
       <div class="info-ayat" id="jumlahAyat"></div>
     </div>
@@ -945,6 +963,16 @@ body.logged-in #floatingApkNote{display:none}
     <div class="mode-hafalan" id="modeHafalan" aria-label="Pilih mode hafalan">
       <button type="button" class="mode-btn active" id="btnModeSurat" onclick="ubahModeHafalan('surat')">
         Hafalan per Surat
+      </button>
+      <button
+        type="button"
+        id="btnAudioSurat"
+        class="btn-audio-ayat"
+        onclick="putarAudioSurat(this)"
+        aria-label="Putar bacaan seluruh surat"
+        title="Putar bacaan seluruh surat"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
       </button>
       <button type="button" class="mode-btn" id="btnModeAyat" onclick="ubahModeHafalan('ayat')">
         Hafalan per Ayat
@@ -1342,11 +1370,12 @@ function perbaruiTampilanAyat() {
 
   if (btnSurat) btnSurat.classList.toggle('active', modeHafalan === 'surat');
   if (btnAyat) btnAyat.classList.toggle('active', modeHafalan === 'ayat');
-  if (btnAudioSurat) btnAudioSurat.style.display = modeHafalan === 'surat' ? 'inline-flex' : 'none';
-
-  if (!dataAyatAktif.length) {
-    if (nav) nav.classList.remove('show');
-    return;
+  if (btnAudioSurat) {
+    btnAudioSurat.style.display = 'inline-flex';
+    btnAudioSurat.disabled = modeHafalan !== 'surat';
+    btnAudioSurat.title = modeHafalan === 'surat'
+      ? 'Putar bacaan seluruh surat'
+      : 'Gunakan tombol audio di samping ayat';
   }
 
   if (modeHafalan === 'ayat') {
