@@ -718,6 +718,28 @@ body:not(.logged-in){
   transition:all .15s ease;
 }
 .btn-auth-switch:hover{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-install-android{
+  width:100%;
+  margin-top:12px;
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid #c99b43;
+  background:linear-gradient(135deg,#f3faf5 0%,#fff8e6 100%);
+  color:var(--dark);
+  font-size:12px;
+  font-weight:bold;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  cursor:pointer;
+  transition:transform .1s ease,box-shadow .15s ease;
+}
+.btn-install-android:hover{
+  background:linear-gradient(135deg,#e6f3ea 0%,#fdf1cf 100%);
+  box-shadow:0 3px 10px rgba(16,75,56,.12);
+}
+.btn-install-android:active{transform:scale(.98)}
 #authActions{max-width:1050px;margin:10px auto;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
 #bottomActions{max-width:1050px;margin:18px auto 6px;padding:0 20px;display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
 #userWelcome{color:#fff6dc;font-weight:bold;position:relative;z-index:2;text-shadow:0 1px 2px rgba(0,0,0,0.28)}
@@ -729,7 +751,8 @@ body:not(.logged-in){
 body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-in) #bottomActions,body:not(.logged-in) main,body:not(.logged-in) footer{display:none}
 
 /* MODAL KONFIRMASI KELUAR */
-#logoutModalOverlay{
+#logoutModalOverlay,
+#installModalOverlay{
   display:none;
   position:fixed;
   inset:0;
@@ -739,8 +762,10 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
   justify-content:center;
   padding:16px;
 }
-#logoutModalOverlay.show{display:flex}
-#logoutModal{
+#logoutModalOverlay.show,
+#installModalOverlay.show{display:flex}
+#logoutModal,
+#installModal{
   background:#fff;
   max-width:340px;
   width:100%;
@@ -751,8 +776,49 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
   line-height:1.6;
 }
 #logoutModal h3{margin:0 0 8px;color:#a83232}
-#logoutModal .logout-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
-#logoutModal .logout-actions button{flex:0 1 110px;padding:8px 12px;font-size:11px;border-radius:10px}
+#installModal h3{margin:0 0 8px;color:var(--green)}
+#logoutModal .logout-actions,
+#installModal .logout-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+#logoutModal .logout-actions button,
+#installModal .logout-actions button{flex:0 1 110px;padding:8px 12px;font-size:11px;border-radius:10px}
+  border-radius:10px;
+  border:1px solid #cde0d3;
+  background:#edf5ef;
+  color:var(--green);
+  font-size:12px;
+  font-weight:bold;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  cursor:pointer;
+  transition:all .15s ease;
+}
+.btn-install-android:hover{background:#dcefe3;border-color:var(--green)}
+#installModalOverlay{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.45);
+  z-index:1002;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+#installModalOverlay.show{display:flex}
+#installModal{
+  background:#fff;
+  max-width:340px;
+  width:100%;
+  border-radius:16px;
+  padding:20px;
+  text-align:center;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  line-height:1.6;
+}
+#installModal h3{margin:0 0 8px;color:var(--green)}
+#installModal .install-actions{display:flex;gap:10px;justify-content:center;margin-top:16px}
+#installModal .install-actions button{flex:0 1 110px;padding:9px 12px;font-size:12px;border-radius:10px}
 
 @media(max-width:600px) {
   .rincian-skor { grid-template-columns: repeat(2,1fr); }
@@ -801,9 +867,23 @@ body:not(.logged-in) header,body:not(.logged-in) #authActions,body:not(.logged-i
     <p class="auth-switch">Sudah punya akun? <button type="button" class="btn-auth-switch" onclick="tampilMasuk()">Masuk</button></p>
   </div>
   <div id="loginMessage"></div>
+  <button type="button" class="btn-install-android" onclick="bukaKonfirmasiInstall()">
+    <span>📲</span> <span>Instal di Android</span>
+  </button>
   <p style="font-size:11px;color:#718078;line-height:1.5">Akun dan riwayat latihan disimpan pada Google Sheets pemilik aplikasi. Jangan gunakan password yang sama dengan akun penting lainnya.</p>
   <div class="auth-credit">by@kebek - 081329010779</div>
 </section>
+
+<div id="installModalOverlay" onclick="if(event.target===this)tutupKonfirmasiInstall()">
+  <div id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <h3 id="installModalTitle">📲 Instal Aplikasi</h3>
+    <p style="margin:0">Apakah Anda ingin menginstal aplikasi ini di Android?</p>
+    <div class="logout-actions">
+      <button type="button" class="btn-3d btn-3d-riwayat" onclick="konfirmasiInstallYa()">Iya</button>
+      <button type="button" class="btn-secondary" onclick="tutupKonfirmasiInstall()">Tidak</button>
+    </div>
+  </div>
+</div>
 
 <div id="logoutModalOverlay" onclick="if(event.target===this)tutupKonfirmasiKeluar()">
   <div id="logoutModal" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
@@ -1803,6 +1883,31 @@ function konfirmasiKeluarYa(){
   tutupKonfirmasiKeluar();
   if(tokenSesi) panggilServer('logoutUser', { token: tokenSesi }).catch(()=>{});
   localStorage.removeItem('hafalan_token');tokenSesi='';penggunaAktif=null;document.body.classList.remove('logged-in');document.getElementById('loginScreen').style.display='block';document.getElementById('historyPanel').style.display='none';tampilMasuk();
+}
+
+/************************************************
+ * INSTAL APLIKASI ANDROID (APK)
+ * Ganti URL di bawah ini dengan link file .apk Anda
+ ************************************************/
+const APK_DOWNLOAD_URL = 'app-hafalan-alquran.apk';
+
+function bukaKonfirmasiInstall(){
+  const overlay = document.getElementById('installModalOverlay');
+  if (overlay) overlay.classList.add('show');
+}
+function tutupKonfirmasiInstall(){
+  const overlay = document.getElementById('installModalOverlay');
+  if (overlay) overlay.classList.remove('show');
+}
+function konfirmasiInstallYa(){
+  tutupKonfirmasiInstall();
+  const a = document.createElement('a');
+  a.href = APK_DOWNLOAD_URL;
+  a.download = 'HafalanAlQuran.apk';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  pesanLogin('Mengunduh file APK... Setelah selesai, ketuk file yang terunduh untuk memasang aplikasi.', 'ok');
 }
 function simpanHasilLatihan(){
   const status = document.getElementById('statusMikrofon');
