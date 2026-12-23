@@ -1401,6 +1401,30 @@ function dukunganMikrofon() {
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
+/**
+ * Meminta izin mikrofon HP secara eksplisit menggunakan getUserMedia
+ * sebelum menjalankan SpeechRecognition.
+ */
+async function mintaIzinMikrofon() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    return { ok: true }; // Biarkan SpeechRecognition yang menangani izinnya
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    // Segera hentikan stream agar mikrofon bebas dipakai oleh SpeechRecognition
+    stream.getTracks().forEach(track => track.stop());
+    return { ok: true };
+  } catch (err) {
+    let pesan = 'Izin mikrofon ditolak. Aktifkan izin mikrofon pada pengaturan browser/aplikasi.';
+    if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+      pesan = 'Mikrofon tidak ditemukan pada perangkat ini.';
+    } else if (err && err.name === 'NotReadableError') {
+      pesan = 'Mikrofon sedang digunakan oleh aplikasi lain.';
+    }
+    return { ok: false, message: pesan };
+  }
+}
+
 function normalisasiArab(teks) {
   return (teks || '')
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
@@ -1566,7 +1590,7 @@ function perbaruiHasilSuara() {
   perbaruiWarnaAyat();
 }
 
-function mulaiMikrofon() {
+async function mulaiMikrofon() {
   const status = document.getElementById('statusMikrofon');
   if (!dukunganMikrofon()) {
     status.className = 'status-mikrofon error';
@@ -1574,6 +1598,17 @@ function mulaiMikrofon() {
     return;
   }
   if (sedangMerekam) return;
+
+  status.className = 'status-mikrofon mendengar';
+  status.textContent = 'Meminta izin akses mikrofon...';
+
+  const izin = await mintaIzinMikrofon();
+  if (!izin.ok) {
+    status.className = 'status-mikrofon error';
+    status.textContent = izin.message;
+    return;
+  }
+
   const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
   pengenalSuara = new SpeechRecognitionAPI();
   pengenalSuara.lang = 'ar-SA';
